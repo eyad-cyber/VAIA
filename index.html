@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAIA - High-Tech AI Mainframe</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Orbitron for Tech & Inter for readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600&family=Orbitron:wght=400;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: { 400: '#00f0ff', 500: '#00c3ff', 900: '#003b4d' },
+                        dark: '#050b14'
+                    },
+                    fontFamily: {
+                        tech: ['Orbitron', 'sans-serif'],
+                        mono: ['Share Tech Mono', 'monospace'],
+                        body: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050b14;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px), 
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(5, 11, 20, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.05);
+        }
+
+        .neon-text {
+            color: #00f0ff;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5), 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        .neon-border {
+            border: 1px solid #00f0ff;
+            box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.2), 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(0, 240, 255, 0); }
+            100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
+        }
+
+        .mic-active {
+            animation: pulse-ring 2s infinite;
+            color: #ff0055 !important;
+            border-color: #ff0055 !important;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 240, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 240, 255, 0.6); }
+
+        .typing-dot { animation: pulse 1.4s infinite ease-in-out; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; transform: scale(1.2); } }
+    </style>
+</head>
+<body class="font-body min-h-screen flex flex-col justify-between selection:bg-cyan-900 selection:text-cyan-400 relative z-10">
+
+    <!-- Top Navbar -->
+    <header id="chat-header" class="w-full py-4 px-6 glass-panel flex justify-between items-center opacity-0 transition-opacity duration-500 pointer-events-none sticky top-0 z-50 border-b-cyan-500/30">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-sm border border-cyan-400/50 bg-cyan-900/40 flex items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-cyan-400/20 animate-pulse"></div>
+                <span class="text-cyan-400 font-tech font-bold text-lg relative z-10">V</span>
+            </div>
+            <div>
+                <h2 class="text-lg font-tech font-bold neon-text tracking-widest">VAIA</h2>
+                <p class="text-[10px] text-cyan-500/70 font-mono tracking-widest uppercase">Sys.Arch // Eyad Owida</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="toggleVoiceOutput()" id="voice-toggle-btn" class="text-cyan-400 hover:text-cyan-300 transition-colors p-2 rounded relative group" title="Toggle AI Voice">
+                <i class="fa-solid fa-volume-high text-sm"></i>
+                <span class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[9px] font-mono opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-cyan-500">VOICE ON</span>
+            </button>
+            <button onclick="toggleConfigModal()" class="text-cyan-600 hover:text-cyan-400 transition-colors p-2 rounded" title="API Configuration">
+                <i class="fa-solid fa-server text-sm"></i>
+            </button>
+            <button onclick="clearChat()" class="text-cyan-600 hover:text-red-400 transition-colors p-2 rounded" title="Wipe Memory">
+                <i class="fa-solid fa-trash-can text-sm"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 flex flex-col justify-center items-center w-full max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+        
+        <!-- Welcome Screen View -->
+        <div id="welcome-container" class="w-full flex flex-col items-center justify-center transition-all duration-700 ease-in-out py-12">
+            <div class="text-center mb-8 relative">
+                <div class="absolute -top-10 -left-10 w-8 h-8 border-t-2 border-l-2 border-cyan-500/50"></div>
+                <div class="absolute -bottom-10 -right-10 w-8 h-8 border-b-2 border-r-2 border-cyan-500/50"></div>
+                
+                <h1 id="main-title" class="text-7xl sm:text-8xl font-tech font-bold tracking-[0.2em] neon-text mb-4">
+                    VAIA
+                </h1>
+                <p id="main-subtitle" class="text-xs font-mono text-cyan-500/80 tracking-[0.3em] uppercase bg-cyan-900/20 px-6 py-2 border border-cyan-500/20 inline-block">
+                    Neural Uplink Established // Eyad Owida
+                </p>
+                <div id="tagline" class="mt-8 flex items-center justify-center gap-3 text-cyan-400/60 font-mono text-sm">
+                    <span class="w-12 h-[1px] bg-cyan-500/30"></span>
+                    <span>AWAITING VOICE OR TEXT INPUT</span>
+                    <span class="w-12 h-[1px] bg-cyan-500/30"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat History View -->
+        <div id="chat-wrapper" class="w-full hidden flex-col flex-1 overflow-y-auto mb-4 p-4 space-y-6 max-h-[65vh] glass-panel rounded-sm">
+            <div id="chat-messages" class="space-y-6 w-full"></div>
+            
+            <!-- Typing Indicator -->
+            <div id="typing-indicator" class="hidden flex items-start gap-4">
+                <div class="w-8 h-8 rounded-sm bg-cyan-900/50 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-microchip text-xs text-cyan-400"></i>
+                </div>
+                <div class="bg-dark/80 border border-cyan-500/20 rounded-r-lg rounded-bl-lg px-5 py-3 inline-block">
+                    <div class="flex items-center gap-2 py-1">
+                        <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full typing-dot"></div>
+                        <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full typing-dot"></div>
+                        <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div id="input-container-wrapper" class="w-full transition-all duration-500 mb-8 max-w-3xl">
+            <form id="chat-form" onsubmit="handleSubmit(event)" class="relative w-full">
+                
+                <div class="flex items-center glass-panel rounded-sm p-1 pr-2 neon-border">
+                    <input 
+                        type="text" 
+                        id="user-input" 
+                        placeholder="Transmit message or activate microphone..." 
+                        autocomplete="off"
+                        class="w-full bg-transparent text-cyan-50 font-mono placeholder-cyan-700 focus:outline-none text-sm px-4 py-3"
+                    />
+                    
+                    <!-- Microphone Button -->
+                    <button type="button" id="mic-btn" onclick="toggleListening()" class="text-cyan-500 hover:text-cyan-300 w-10 h-10 flex items-center justify-center transition-all mx-1 border border-transparent rounded">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submit-btn" class="bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-500/50 text-cyan-300 rounded w-10 h-10 flex items-center justify-center transition-all">
+                        <i class="fa-solid fa-paper-plane text-sm"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- API Status -->
+            <div class="flex justify-between items-center mt-3 px-2">
+                <span class="inline-flex items-center gap-2 text-[10px] font-mono uppercase text-cyan-600">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse" id="status-indicator-dot"></span>
+                    <span id="status-indicator-text">SYSTEM OFFLINE: MISSING API KEY</span>
+                </span>
+                <span id="mic-status-text" class="text-[10px] font-mono text-cyan-600 hidden uppercase">
+                    Continuous Sync Active // Listening...
+                </span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Configuration Modal -->
+    <div id="config-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-dark/90 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel border-cyan-500/50 rounded-sm w-full max-w-md p-6 m-4 relative neon-border">
+            <button onclick="toggleConfigModal()" class="absolute right-4 top-4 text-cyan-600 hover:text-cyan-400 transition-colors">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+            <h3 class="text-lg font-tech font-bold neon-text mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved"></i> SYSTEM OVERRIDE
+            </h3>
+            <p class="text-xs text-cyan-500/80 mb-4 font-mono leading-relaxed uppercase">
+                Initialize secure connection to OpenRouter matrix. Enter authentication protocol (API Key) below.
+            </p>
+            <div class="space-y-3">
+                <input 
+                    type="password" 
+                    id="runtime-key-input" 
+                    placeholder="sk-or-v1-..." 
+                    class="w-full bg-dark/80 border border-cyan-500/30 px-4 py-3 text-sm text-cyan-300 font-mono focus:outline-none focus:border-cyan-400 transition-colors"
+                />
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button onclick="saveRuntimeKey()" class="bg-cyan-500/20 hover:bg-cyan-500/40 border border-cyan-400 text-cyan-300 font-tech uppercase text-xs tracking-wider px-6 py-2 rounded-sm transition-all">
+                    Establish Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // OPENROUTER API CONFIGURATION
+        // =========================================================================
+        const OPENROUTER_API_KEY = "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"; 
+        const OPENROUTER_MODEL = "openai/gpt-4o-mini"; 
+
+        // Core Identity Matrix (UI is VAIA, behavior is J.A.R.V.I.S.)
+        let conversationHistory = [{
+            role: "system",
+            content: "Your name is VAIA, an advanced AI mainframe engineered by Eyad Owida. However, your conversational persona must act exactly like J.A.R.V.I.S. from Iron Man. Address the user as 'Sir'. Provide precise, highly intelligent, and ultra-efficient responses. Maintain a completely calm, sophisticated, and dry British demeanor, frequently utilizing phrases like 'Very well, Sir', 'Right away, Sir', or 'I have completed the core analysis'. Keep formatting clean."
+        }];
+
+        let isChatModeActive = false;
+        
+        // Voice State Variables
+        let voiceOutputEnabled = true;
+        let isListening = false;
+        let isSpeaking = false; 
+        let recognition = null;
+        let synth = window.speechSynthesis;
+
+        // Continuous Speech Recognition Engine
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = true; // Stays active permanently until user toggles off
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = () => {
+                    document.getElementById('mic-btn').classList.add('mic-active');
+                    document.getElementById('mic-status-text').classList.remove('hidden');
+                    document.getElementById('user-input').placeholder = "VAIA is listening continuously...";
+                };
+
+                recognition.onresult = (event) => {
+                    if (isSpeaking) return; // Ignore input while speaking
+
+                    const lastIndex = event.results.length - 1;
+                    const transcript = event.results[lastIndex][0].transcript.trim();
+                    
+                    if (transcript) {
+                        document.getElementById('user-input').value = transcript;
+                        setTimeout(() => {
+                            document.getElementById('chat-form').dispatchEvent(new Event('submit', { cancelable: true }));
+                        }, 300);
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    console.error("Speech Recognition Error:", event.error);
+                    if (event.error === 'not-allowed') stopListening();
+                };
+
+                recognition.onend = () => {
+                    // Auto-loop microphone if user intended it to stay on and AI isn't currently speaking
+                    if (isListening && !isSpeaking) {
+                        try {
+                            recognition.start();
+                        } catch (e) {
+                            console.log("Re-initializing microphone sync...");
+                        }
+                    } else if (!isListening) {
+                        document.getElementById('mic-btn').classList.remove('mic-active');
+                        document.getElementById('mic-status-text').classList.add('hidden');
+                        document.getElementById('user-input').placeholder = "Transmit message or activate microphone...";
+                    }
+                };
+            } else {
+                console.warn("Speech Recognition API not supported in this browser.");
+            }
+        }
+
+        function toggleListening() {
+            if (!recognition) {
+                alert("Voice recognition is not supported in your current browser. Try Chrome or Edge.");
+                return;
+            }
+            if (isListening) {
+                stopListening();
+            } else {
+                isListening = true;
+                synth.cancel(); 
+                recognition.start();
+            }
+        }
+
+        function stopListening() {
+            isListening = false;
+            recognition.stop();
+        }
+
+        function toggleVoiceOutput() {
+            voiceOutputEnabled = !voiceOutputEnabled;
+            const icon = document.querySelector('#voice-toggle-btn i');
+            const tooltip = document.querySelector('#voice-toggle-btn span');
+            
+            if (voiceOutputEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-sm';
+                tooltip.innerText = 'VOICE ON';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-sm text-red-400';
+                tooltip.innerText = 'VOICE OFF';
+                synth.cancel();
+            }
+        }
+
+        function speakText(text) {
+            if (!voiceOutputEnabled) return;
+            synth.cancel(); 
+
+            const cleanText = text.replace(/```[\s\S]*?```/g, "Data block omitted from audio synthesis.")
+                                  .replace(/[#*_~`]/g, "");
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            
+            // Look for a refined British Male voice profile
+            const voices = synth.getVoices();
+            const jarvisStyleVoice = voices.find(v => v.name.includes('UK English Male') || v.name.includes('Great Britain')) || voices[0];
+            
+            if (jarvisStyleVoice) utterance.voice = jarvisStyleVoice;
+            utterance.pitch = 0.92; // Deepened cadence
+            utterance.rate = 1.0; 
+
+            // Safely toggle microphone state during speech output to prevent audio echo loop
+            utterance.onstart = () => {
+                isSpeaking = true;
+                if (isListening) recognition.stop();
+            };
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                if (isListening) {
+                    setTimeout(() => {
+                        try { recognition.start(); } catch(e) {}
+                    }, 400); 
+                }
+            };
+
+            synth.speak(utterance);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initSpeechRecognition();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = () => synth.getVoices();
+            }
+
+            const savedKey = sessionStorage.getItem('vaia_openrouter_key');
+            if (savedKey) document.getElementById('runtime-key-input').value = savedKey;
+            updateStatusIndicator();
+        });
+
+        function getActiveApiKey() {
+            return document.getElementById('runtime-key-input').value.trim() || OPENROUTER_API_KEY;
+        }
+
+        function updateStatusIndicator() {
+            const dot = document.getElementById('status-indicator-dot');
+            const text = document.getElementById('status-indicator-text');
+            const activeKey = getActiveApiKey();
+
+            if (activeKey && activeKey.length > 5 && activeKey !== "PASTE_KEY_HERE") {
+                dot.classList.replace('bg-red-500', 'bg-cyan-400');
+                text.innerText = "SYSTEM ONLINE // CORE PROTOCOLS ARMED";
+                text.classList.replace('text-cyan-600', 'text-cyan-400');
+            } else {
+                dot.classList.replace('bg-cyan-400', 'bg-red-500');
+                text.innerText = "SYSTEM OFFLINE // MISSING API KEY";
+                text.classList.replace('text-cyan-400', 'text-cyan-600');
+            }
+        }
+
+        function handleSubmit(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('user-input');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            const apiKey = getActiveApiKey();
+            if (!apiKey || apiKey.length < 5 || apiKey === "PASTE_KEY_HERE") {
+                toggleConfigModal();
+                return;
+            }
+
+            if (!isChatModeActive) activateChatLayout();
+
+            appendMessage("user", message);
+            inputField.value = ""; 
+            conversationHistory.push({ role: "user", content: message });
+            processAiResponse();
+        }
+
+        function activateChatLayout() {
+            isChatModeActive = true;
+            document.getElementById('welcome-container').classList.add('hidden');
+            document.getElementById('chat-wrapper').classList.remove('hidden', 'flex-col');
+            document.getElementById('chat-wrapper').classList.add('flex', 'flex-col');
+            document.getElementById('chat-header').classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function appendMessage(sender, text) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageRow = document.createElement('div');
+            messageRow.className = `flex items-start gap-4 ${sender === 'user' ? 'justify-end' : ''}`;
+
+            const bubbleClasses = sender === 'user' 
+                ? 'bg-cyan-900/30 border border-cyan-500/30 text-cyan-50 rounded-l-xl rounded-br-xl px-5 py-3 max-w-[80%] font-mono text-sm'
+                : 'bg-dark/80 border border-cyan-500/20 text-cyan-100 rounded-r-xl rounded-bl-xl px-5 py-3 max-w-[85%] shadow-[0_0_15px_rgba(0,240,255,0.05)]';
+
+            const avatarHtml = sender === 'user' ? '' : `
+                <div class="w-8 h-8 rounded-sm border border-cyan-500/40 bg-cyan-900/40 flex items-center justify-center shrink-0">
+                    <span class="text-cyan-400 font-tech font-bold text-xs">V</span>
+                </div>`;
+
+            messageRow.innerHTML = `
+                ${avatarHtml}
+                <div class="${bubbleClasses}">
+                    <div class="text-sm leading-relaxed Cake whitespace-pre-wrap font-body">${escapeHtml(text)}</div>
+                </div>
+            `;
+            chatMessages.appendChild(messageRow);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const chatWrapper = document.getElementById('chat-wrapper');
+            chatWrapper.scrollTop = chatWrapper.scrollHeight;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        async function processAiResponse() {
+            const indicator = document.getElementById('typing-indicator');
+            indicator.classList.remove('hidden');
+            scrollToBottom();
+
+            try {
+                const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${getActiveApiKey()}`
+                    },
+                    body: JSON.stringify({
+                        model: OPENROUTER_MODEL,
+                        messages: conversationHistory,
+                        temperature: 0.65
+                    })
+                });
+
+                if (!response.ok) throw new Error(`Status ${response.status}`);
+                const data = await response.json();
+                const aiReply = data.choices[0].message.content;
+                
+                indicator.classList.add('hidden');
+                appendMessage("assistant", aiReply);
+                conversationHistory.push({ role: "assistant", content: aiReply });
+                
+                speakText(aiReply); 
+
+            } catch (error) {
+                console.error(error);
+                indicator.classList.add('hidden');
+                appendMessage("assistant", `[SYSTEM ERROR]: Uplink failure. ${error.message}`);
+            }
+        }
+
+        function toggleConfigModal() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.toggle('opacity-0');
+            modal.classList.toggle('pointer-events-none');
+        }
+
+        function saveRuntimeKey() {
+            sessionStorage.setItem('vaia_openrouter_key', document.getElementById('runtime-key-input').value.trim());
+            updateStatusIndicator();
+            toggleConfigModal();
+        }
+
+        function clearChat() {
+            document.getElementById('chat-messages').innerHTML = "";
+            conversationHistory = [conversationHistory[0]];
+            synth.cancel(); 
+            isChatModeActive = false;
+            document.getElementById('welcome-container').classList.remove('hidden');
+            document.getElementById('chat-wrapper').classList.add('hidden');
+            document.getElementById('chat-wrapper').classList.remove('flex');
+            document.getElementById('chat-header').classList.add('opacity-0', 'pointer-events-none');
+        }
+    </script>
+</body>
+</html>
